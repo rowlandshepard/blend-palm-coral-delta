@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yield Deck</title>
+  <meta name="description" content="Flip through high-yield MCAT equations — chemistry, physics, and biochem." />
+  <meta name="theme-color" content="#111318" />
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIwIiBmaWxsPSIjMTExMzE4Ii8+CiAgPHJlY3QgeD0iMjAiIHk9IjI2IiB3aWR0aD0iNjAiIGhlaWdodD0iNTAiIHJ4PSIzIiBmaWxsPSIjRjRFQUQ4Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSI1MCwzNiA2OCw2NCAzMiw2NCIgZmlsbD0iI0Q0QTA1NCIvPgo8L3N2Zz4K" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,650;1,6..72,500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #111318; --surface: #1a1e27; --surface-2: #232833;
+      --paper: #f4ead8; --paper-edge: #e4d5b8; --ink: #1b1712; --ink-soft: #4a433a;
+      --fg: #ece6d9; --muted: #9a9284; --primary: #d4a054; --primary-fg: #1b1712;
+      --accent: #c45c3e; --sage: #6d8f7a; --border: #2a303c;
+      --high: #c45c3e; --mid: #d4a054; --low: #6d8f7a; --conceptual: #7f9bb8; --rare: #8a7f96;
+      --font-display: "Newsreader", Palatino, serif;
+      --font-sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--bg);
+      background-image:
+        radial-gradient(1200px 600px at 70% -10%, rgba(212,160,84,.12), transparent 55%),
+        radial-gradient(800px 500px at -10% 110%, rgba(196,92,62,.08), transparent 50%);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: var(--font-display); font-weight: 500; text-wrap: balance; margin: 0; }
+    button { font-family: inherit; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    #app { max-width: 64rem; margin: 0 auto; min-height: 100dvh; padding: 1.5rem 1rem 2.5rem; display: flex; flex-direction: column; }
+    header { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+    .kicker { font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--primary); margin: 0; }
+    .stat { background: var(--surface); border-radius: 12px; padding: .5rem .75rem; text-align: right; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+    .stat p { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .stat strong { font-family: var(--font-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .lede { max-width: 36rem; color: var(--muted); line-height: 1.55; }
+    .label { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 .75rem; }
+    .subjects { display: grid; grid-template-columns: 1fr; gap: .75rem; }
+    @media (min-width: 640px) { .subjects { grid-template-columns: 1fr 1fr; } }
+    .subject {
+      text-align: left; border: 0; border-radius: 1rem; padding: 1rem;
+      background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1px rgba(255,255,255,.08); opacity: .7;
+    }
+    .subject.on { background: var(--surface); opacity: 1; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+    .subject .row { display: flex; justify-content: space-between; gap: .5rem; font-family: var(--font-display); font-size: 1.125rem; }
+    .subject .blurb { margin: .25rem 0 0; color: var(--muted); font-size: .9rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .chip { height: 2.75rem; border: 0; border-radius: 999px; padding: 0 1rem; background: var(--surface); color: var(--muted); font-weight: 500; }
+    .chip.on { background: var(--primary); color: var(--primary-fg); }
+    .panel { display: flex; flex-direction: column; gap: 1rem; background: var(--surface); border-radius: 1rem; padding: 1rem; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+    @media (min-width: 640px) { .panel { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .panel label { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
+    .actions { display: flex; flex-direction: column; gap: .75rem; margin-top: auto; }
+    @media (min-width: 640px) { .actions { flex-direction: row; } }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; border: 0; border-radius: .5rem; padding: 0 1.1rem; font-weight: 600; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); }
+    .btn-outline { background: transparent; color: var(--fg); box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+    .btn-again { background: var(--accent); color: var(--fg); }
+    .btn-known { background: var(--sage); color: var(--bg); }
+    .btn-ghost { background: transparent; color: var(--fg); }
+    .paper {
+      width: 100%; max-width: 42rem; margin: 0 auto; min-height: 340px; border: 0; border-radius: 1.75rem;
+      padding: 1.5rem; text-align: left; color: var(--ink);
+      background: linear-gradient(180deg, #f7f0e2, #f1e4cc);
+      box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 18px 40px -18px rgba(0,0,0,.55);
+    }
+    .paper-meta { display: flex; justify-content: space-between; gap: .75rem; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+    .badge { border-radius: 999px; padding: .25rem .65rem; }
+    .paper-body { min-height: 280px; display: flex; flex-direction: column; justify-content: center; padding-top: 1.5rem; }
+    .paper h2 { font-size: 1.75rem; color: var(--ink); }
+    .paper .prompt { color: var(--ink-soft); line-height: 1.5; margin-top: .75rem; }
+    .vars { list-style: none; padding: 1rem 0 0; margin: 1rem 0 0; border-top: 1px solid rgba(27,23,18,.1); }
+    .vars li { display: flex; flex-wrap: wrap; gap: .5rem; font-size: .9rem; color: var(--ink-soft); margin: .25rem 0; }
+    .hint { text-align: center; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgba(74,67,58,.8); margin-top: .5rem; }
+    .bar { height: 4px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: var(--primary); }
+    .study-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    @media (min-width: 640px) { .study-actions { grid-template-columns: repeat(4, 1fr); } }
+    .keys { text-align: center; color: var(--muted); font-size: 12px; }
+    .center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; text-align: center; flex: 1; padding: 2.5rem 0; }
+    .katex-display { margin: 0; overflow-x: auto; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const DATA = {"CARDS":[{"id":"chem-kelvin","subject":"chem","yield":"high","name":"Kelvin temperature","prompt":"Convert Celsius to Kelvin. Almost every MCAT equation uses K.","latex":"K = {}^{\\circ}\\!C + 273.15","variables":[{"symbol":"K","meaning":"temperature in kelvin"},{"symbol":"°C","meaning":"temperature in Celsius"}]},{"id":"chem-calorimetry","subject":"chem","yield":"high","name":"Calorimetry (heat)","prompt":"Heat absorbed or released by a substance changing temperature.","latex":"Q = mc\\Delta T","variables":[{"symbol":"Q","meaning":"heat"},{"symbol":"m","meaning":"mass"},{"symbol":"c","meaning":"specific heat"},{"symbol":"\\Delta T","meaning":"change in temperature"}]},{"id":"chem-enthalpy-formation","subject":"chem","yield":"high","name":"Enthalpy of reaction (formation)","prompt":"Standard enthalpy of reaction from heats of formation.","latex":"\\Delta H^{\\circ}_{\\mathrm{rxn}} = \\Delta H^{\\circ}_{\\mathrm{products}} - \\Delta H^{\\circ}_{\\mathrm{reactants}}","variables":[{"symbol":"\\Delta H^{\\circ}_{rxn}","meaning":"standard enthalpy of reaction"}]},{"id":"chem-bond-enthalpy","subject":"chem","yield":"high","name":"Enthalpy of reaction (bonds)","prompt":"The rare exception: bonds broken minus bonds formed.","latex":"\\Delta H_{\\mathrm{rxn}} = \\Delta H_{\\mathrm{broken}} - \\Delta H_{\\mathrm{formed}}","variables":[{"symbol":"\\Delta H_{broken}","meaning":"bond enthalpies of bonds broken"},{"symbol":"\\Delta H_{formed}","meaning":"bond enthalpies of bonds formed"}],"note":"Energy is spent to break bonds and released when bonds form."},{"id":"chem-gibbs","subject":"chem","yield":"high","name":"Gibbs free energy","prompt":"Spontaneity from enthalpy, entropy, and temperature.","latex":"\\Delta G = \\Delta H - T\\Delta S","variables":[{"symbol":"\\Delta G","meaning":"change in Gibbs free energy"},{"symbol":"\\Delta H","meaning":"change in enthalpy"},{"symbol":"T","meaning":"absolute temperature (K)"},{"symbol":"\\Delta S","meaning":"change in entropy"}]},{"id":"chem-gibbs-formation","subject":"chem","yield":"high","name":"Gibbs free energy of a reaction","prompt":"Standard free-energy change from tabulated ΔG°f values.","latex":"\\Delta G^{\\circ}_{\\mathrm{rxn}} = \\Delta G^{\\circ}_{\\mathrm{products}} - \\Delta G^{\\circ}_{\\mathrm{reactants}}","variables":[{"symbol":"\\Delta G^{\\circ}_{rxn}","meaning":"standard free-energy change"}]},{"id":"chem-titration","subject":"chem","yield":"high","name":"Equivalence point of a titration","prompt":"Equivalents of acid equal equivalents of base.","latex":"a M_a V_a = b M_b V_b","variables":[{"symbol":"a, b","meaning":"dissociable H⁺ or OH⁻ per formula unit"},{"symbol":"M","meaning":"molarity"},{"symbol":"V","meaning":"volume"}]},{"id":"chem-molarity","subject":"chem","yield":"high","name":"Molarity","prompt":"Concentration of a solution.","latex":"M = \\frac{\\text{moles of solute}}{\\text{liters of solution}}","variables":[{"symbol":"M","meaning":"molarity (mol/L)"}]},{"id":"chem-kw","subject":"chem","yield":"high","name":"Ionization constant of water","prompt":"Autoionization of water at 25 °C.","latex":"K_w = [\\mathrm{H_3O^+}][\\mathrm{OH^-}] = 1.0 \\times 10^{-14}","variables":[{"symbol":"K_w","meaning":"ion-product constant of water"}],"note":"At 25 °C only. Neutral pH shifts if temperature changes."},{"id":"chem-ph","subject":"chem","yield":"high","name":"pH","prompt":"Define pH from hydronium concentration.","latex":"\\mathrm{pH} = -\\log[\\mathrm{H_3O^+}]","variables":[{"symbol":"[H₃O⁺]","meaning":"hydronium concentration (M)"}]},{"id":"chem-poh","subject":"chem","yield":"high","name":"pOH","prompt":"Define pOH from hydroxide concentration.","latex":"\\mathrm{pOH} = -\\log[\\mathrm{OH^-}]","variables":[{"symbol":"[OH⁻]","meaning":"hydroxide concentration (M)"}],"note":"pH + pOH = 14 at 25 °C."},{"id":"chem-hh","subject":"chem","yield":"high","name":"Henderson–Hasselbalch","prompt":"pH of a buffer.","latex":"\\mathrm{pH} = \\mathrm{p}K_a + \\log\\frac{[A^-]}{[HA]}","variables":[{"symbol":"pK_a","meaning":"acid dissociation constant (as p)"},{"symbol":"[HA]","meaning":"weak acid concentration"},{"symbol":"[A⁻]","meaning":"conjugate base concentration"}]},{"id":"chem-ecell","subject":"chem","yield":"high","name":"Standard cell potential","prompt":"Galvanic cells use the higher reduction potential at the cathode.","latex":"E^{\\circ}_{\\mathrm{cell}} = E^{\\circ}_{\\mathrm{cathode}} - E^{\\circ}_{\\mathrm{anode}}","variables":[{"symbol":"E°_cell","meaning":"standard cell potential"}],"note":"Electrolytic cells are non-spontaneous (E°_cell < 0)."},{"id":"chem-gibbs-cell","subject":"chem","yield":"high","name":"Gibbs energy of an electrochemical cell","prompt":"Relate ΔG° to the standard cell potential.","latex":"\\Delta G^{\\circ} = -n F E^{\\circ}_{\\mathrm{cell}}","variables":[{"symbol":"n","meaning":"moles of electrons transferred"},{"symbol":"F","meaning":"Faraday’s constant"},{"symbol":"E°_cell","meaning":"standard cell potential"}]},{"id":"chem-dalton","subject":"chem","yield":"mid","name":"Dalton’s law of partial pressure","prompt":"Partial pressure of a gas in a mixture.","latex":"P_{\\mathrm{gas}} = X_{\\mathrm{gas}} P_{\\mathrm{total}}","variables":[{"symbol":"X_gas","meaning":"mole fraction of the gas"},{"symbol":"P_total","meaning":"total pressure"}]},{"id":"chem-percent-yield","subject":"chem","yield":"mid","name":"Percent yield","prompt":"How much product you actually recovered.","latex":"\\%\\ \\mathrm{yield} = \\frac{\\text{actual mass}}{\\text{theoretical mass}} \\times 100\\%","variables":[{"symbol":"actual","meaning":"mass obtained experimentally"},{"symbol":"theoretical","meaning":"mass predicted by stoichiometry"}]},{"id":"chem-molality","subject":"chem","yield":"low","name":"Molality","prompt":"Moles of solute per kilogram of solvent.","latex":"m = \\frac{\\text{moles of solute}}{\\text{kg of solvent}}","variables":[{"symbol":"m","meaning":"molality (mol/kg)"}],"note":"Molality ≈ molarity when the solvent is water (1 L ≈ 1 kg)."},{"id":"chem-formal-charge","subject":"chem","yield":"low","name":"Formal charge","prompt":"Assign electrons in a Lewis structure.","latex":"\\mathrm{FC} = VE - \\tfrac12 BE - LPE","variables":[{"symbol":"VE","meaning":"valence electrons on the free atom"},{"symbol":"BE","meaning":"bonding electrons"},{"symbol":"LPE","meaning":"lone-pair electrons"}]},{"id":"chem-arrhenius","subject":"chem","yield":"conceptual","name":"Arrhenius equation","prompt":"How rate constants depend on temperature and activation energy.","latex":"k = A e^{-E_a / RT}","variables":[{"symbol":"k","meaning":"rate constant"},{"symbol":"A","meaning":"frequency factor"},{"symbol":"E_a","meaning":"activation energy"},{"symbol":"R","meaning":"gas constant"},{"symbol":"T","meaning":"temperature (K)"}]},{"id":"chem-bpe","subject":"chem","yield":"conceptual","name":"Boiling-point elevation","prompt":"Colligative rise in boiling point.","latex":"\\Delta T_b = i K_b m","variables":[{"symbol":"i","meaning":"van ’t Hoff factor"},{"symbol":"K_b","meaning":"boiling-point elevation constant"},{"symbol":"m","meaning":"molality"}]},{"id":"chem-fpd","subject":"chem","yield":"conceptual","name":"Freezing-point depression","prompt":"Colligative drop in freezing point.","latex":"\\Delta T_f = i K_f m","variables":[{"symbol":"i","meaning":"van ’t Hoff factor"},{"symbol":"K_f","meaning":"freezing-point depression constant"},{"symbol":"m","meaning":"molality"}]},{"id":"chem-osmotic","subject":"chem","yield":"conceptual","name":"Osmotic pressure","prompt":"Colligative pressure of a solution.","latex":"\\Pi = i M R T","variables":[{"symbol":"\\Pi","meaning":"osmotic pressure"},{"symbol":"i","meaning":"van ’t Hoff factor"},{"symbol":"M","meaning":"molarity"}]},{"id":"chem-gibbs-q","subject":"chem","yield":"conceptual","name":"Gibbs energy (not at equilibrium)","prompt":"Free energy under nonstandard conditions.","latex":"\\Delta G_{\\mathrm{rxn}} = \\Delta G^{\\circ}_{\\mathrm{rxn}} + RT \\ln Q","variables":[{"symbol":"Q","meaning":"reaction quotient"}]},{"id":"chem-gibbs-keq","subject":"chem","yield":"conceptual","name":"Gibbs energy at equilibrium","prompt":"Relate ΔG° to the equilibrium constant.","latex":"\\Delta G^{\\circ}_{\\mathrm{rxn}} = -RT \\ln K_{eq}","variables":[{"symbol":"K_{eq}","meaning":"equilibrium constant"}]},{"id":"chem-boyle","subject":"chem","yield":"conceptual","name":"Boyle’s law","prompt":"Pressure–volume at constant n and T.","latex":"PV = \\text{constant}","variables":[{"symbol":"P","meaning":"pressure"},{"symbol":"V","meaning":"volume"}]},{"id":"chem-charles","subject":"chem","yield":"conceptual","name":"Charles’s law","prompt":"Volume–temperature at constant n and P.","latex":"\\frac{V}{T} = \\text{constant}","variables":[{"symbol":"V","meaning":"volume"},{"symbol":"T","meaning":"temperature (K)"}]},{"id":"chem-gaylussac","subject":"chem","yield":"conceptual","name":"Gay-Lussac’s law","prompt":"Pressure–temperature at constant n and V.","latex":"\\frac{P}{T} = \\text{constant}","variables":[{"symbol":"P","meaning":"pressure"},{"symbol":"T","meaning":"temperature (K)"}]},{"id":"chem-vdw","subject":"chem","yield":"rare","name":"van der Waals equation","prompt":"Real-gas correction to the ideal gas law.","latex":"\\left(P + \\frac{an^{2}}{V^{2}}\\right)(V - nb) = nRT","variables":[{"symbol":"a","meaning":"attractive-forces factor"},{"symbol":"b","meaning":"finite-volume factor"}]},{"id":"chem-nernst","subject":"chem","yield":"rare","name":"Nernst equation","prompt":"Cell potential away from standard conditions.","latex":"E_{\\mathrm{cell}} = E^{\\circ}_{\\mathrm{cell}} - \\frac{RT}{nF}\\ln Q","variables":[{"symbol":"Q","meaning":"reaction quotient"},{"symbol":"n","meaning":"moles of electrons"}],"note":"At 25 °C: E = E° − (0.059/n) log Q."},{"id":"chem-electroplate","subject":"chem","yield":"rare","name":"Electroplating (Faraday)","prompt":"Charge passed during electrolysis.","latex":"n F = I t","variables":[{"symbol":"n","meaning":"moles of electrons"},{"symbol":"I","meaning":"current (A)"},{"symbol":"t","meaning":"time (s)"}]},{"id":"chem-rotation","subject":"chem","yield":"rare","name":"Specific rotation","prompt":"Optical rotation of a chiral sample.","latex":"[\\alpha] = \\frac{\\alpha}{c\\,\\ell}","variables":[{"symbol":"\\alpha","meaning":"observed rotation"},{"symbol":"c","meaning":"concentration"},{"symbol":"\\ell","meaning":"path length of the polarimeter tube"}]},{"id":"phy-kin1","subject":"physics","yield":"high","name":"Kinematic equation (no a)","prompt":"Displacement when acceleration is missing.","latex":"\\Delta x = \\tfrac12 (v_i + v_f) t","variables":[{"symbol":"\\Delta x","meaning":"displacement"},{"symbol":"v_i, v_f","meaning":"initial and final velocity"},{"symbol":"t","meaning":"time"}]},{"id":"phy-kin2","subject":"physics","yield":"high","name":"Kinematic equation (no Δx)","prompt":"Final velocity when displacement is missing.","latex":"v_f = v_i + at","variables":[{"symbol":"a","meaning":"acceleration"},{"symbol":"t","meaning":"time"}]},{"id":"phy-kin3","subject":"physics","yield":"high","name":"Kinematic equation (no v_f)","prompt":"Displacement when final velocity is missing.","latex":"\\Delta x = v_i t + \\tfrac12 a t^{2}","variables":[{"symbol":"a","meaning":"acceleration"},{"symbol":"\\Delta x","meaning":"displacement"}]},{"id":"phy-kin4","subject":"physics","yield":"high","name":"Kinematic equation (no t)","prompt":"Velocities when time is missing.","latex":"v_f^{2} = v_i^{2} + 2a\\Delta x","variables":[{"symbol":"a","meaning":"acceleration"},{"symbol":"\\Delta x","meaning":"displacement"}]},{"id":"phy-n2","subject":"physics","yield":"high","name":"Newton’s second law","prompt":"Net force on an object.","latex":"F_{\\mathrm{net}} = ma","variables":[{"symbol":"m","meaning":"mass"},{"symbol":"a","meaning":"acceleration"}]},{"id":"phy-static-f","subject":"physics","yield":"high","name":"Static friction (maximum)","prompt":"The most static friction can be before slipping.","latex":"F_{s,\\max} = \\mu_s N","variables":[{"symbol":"\\mu_s","meaning":"coefficient of static friction"},{"symbol":"N","meaning":"normal force"}]},{"id":"phy-kinetic-f","subject":"physics","yield":"high","name":"Kinetic friction","prompt":"Friction while sliding.","latex":"F_k = \\mu_k N","variables":[{"symbol":"\\mu_k","meaning":"coefficient of kinetic friction"},{"symbol":"N","meaning":"normal force"}]},{"id":"phy-work","subject":"physics","yield":"high","name":"Work","prompt":"Work done by a constant force. Cosine is 1 if force is along the motion.","latex":"W = F d \\cos\\theta","variables":[{"symbol":"F","meaning":"applied force"},{"symbol":"d","meaning":"displacement"},{"symbol":"\\theta","meaning":"angle between force and displacement"}]},{"id":"phy-power","subject":"physics","yield":"high","name":"Power","prompt":"Rate of doing work.","latex":"P = \\frac{W}{\\Delta t}","variables":[{"symbol":"W","meaning":"work or change in energy"},{"symbol":"\\Delta t","meaning":"time interval"}]},{"id":"phy-ke","subject":"physics","yield":"high","name":"Kinetic energy","prompt":"Energy of motion.","latex":"KE = \\tfrac12 m v^{2}","variables":[{"symbol":"m","meaning":"mass"},{"symbol":"v","meaning":"speed"}]},{"id":"phy-pe","subject":"physics","yield":"high","name":"Gravitational potential energy","prompt":"Near Earth’s surface.","latex":"PE = mgh","variables":[{"symbol":"g","meaning":"acceleration due to gravity"},{"symbol":"h","meaning":"height above a reference"}]},{"id":"phy-cons-e","subject":"physics","yield":"high","name":"Conservation of mechanical energy","prompt":"No nonconservative work.","latex":"KE_i + PE_i = KE_f + PE_f","variables":[{"symbol":"KE","meaning":"kinetic energy"},{"symbol":"PE","meaning":"potential energy"}]},{"id":"phy-work-energy","subject":"physics","yield":"high","name":"Work–energy theorem","prompt":"Net work equals change in kinetic energy.","latex":"W = \\Delta KE = KE_f - KE_i","variables":[{"symbol":"W","meaning":"net work"}]},{"id":"phy-pv-work","subject":"physics","yield":"high","name":"Pressure–volume work","prompt":"Work from a P–V curve (area under the path).","latex":"W = P\\Delta V","variables":[{"symbol":"P","meaning":"pressure"},{"symbol":"\\Delta V","meaning":"change in volume"}]},{"id":"phy-first-law","subject":"physics","yield":"high","name":"First law of thermodynamics","prompt":"Track the system: Q in, W by the system.","latex":"\\Delta U = Q - W","variables":[{"symbol":"\\Delta U","meaning":"change in internal energy of the system"},{"symbol":"Q","meaning":"heat entering the system"},{"symbol":"W","meaning":"work done by the system"}]},{"id":"phy-ideal-gas","subject":"physics","yield":"high","name":"Ideal gas law","prompt":"State equation for an ideal gas.","latex":"PV = nRT","variables":[{"symbol":"n","meaning":"moles of gas"},{"symbol":"R","meaning":"ideal gas constant"}]},{"id":"phy-density","subject":"physics","yield":"high","name":"Density","prompt":"Mass per volume.","latex":"\\rho = \\frac{m}{V}","variables":[{"symbol":"\\rho","meaning":"density"}]},{"id":"phy-sg","subject":"physics","yield":"high","name":"Specific gravity","prompt":"Density relative to water.","latex":"\\mathrm{SG} = \\frac{\\rho}{\\rho_{\\mathrm{water}}}","variables":[{"symbol":"\\rho_{water}","meaning":"density of water"}]},{"id":"phy-pressure","subject":"physics","yield":"high","name":"Pressure","prompt":"Force per unit area.","latex":"P = \\frac{F}{A}","variables":[{"symbol":"F","meaning":"force"},{"symbol":"A","meaning":"area"}]},{"id":"phy-hydro","subject":"physics","yield":"high","name":"Hydrostatic (gauge) pressure","prompt":"Pressure due to a fluid column.","latex":"P_{\\mathrm{gauge}} = \\rho g h","variables":[{"symbol":"\\rho","meaning":"fluid density"},{"symbol":"h","meaning":"depth"}]},{"id":"phy-abs-p","subject":"physics","yield":"high","name":"Absolute pressure","prompt":"Gauge plus atmosphere.","latex":"P_{\\mathrm{abs}} = P_{\\mathrm{atm}} + \\rho g h","variables":[{"symbol":"P_atm","meaning":"atmospheric pressure"}]},{"id":"phy-submerged","subject":"physics","yield":"high","name":"Fraction submerged","prompt":"Floating object: how much of it sits under the surface.","latex":"\\%\\ \\mathrm{submerged} = \\frac{\\rho_{\\mathrm{object}}}{\\rho_{\\mathrm{liquid}}} \\times 100","variables":[{"symbol":"\\rho_object","meaning":"density of the object"},{"symbol":"\\rho_liquid","meaning":"density of the liquid"}]},{"id":"phy-buoyant","subject":"physics","yield":"high","name":"Buoyant force","prompt":"Archimedes: weight of displaced fluid.","latex":"F_b = \\rho V g","variables":[{"symbol":"\\rho","meaning":"density of the fluid"},{"symbol":"V","meaning":"volume of fluid displaced"}]},{"id":"phy-pascal-p","subject":"physics","yield":"high","name":"Pascal’s law (pressure)","prompt":"A confined fluid transmits pressure undiminished.","latex":"\\frac{F_1}{A_1} = \\frac{F_2}{A_2}","variables":[{"symbol":"F","meaning":"force"},{"symbol":"A","meaning":"area"}]},{"id":"phy-pascal-w","subject":"physics","yield":"high","name":"Pascal’s law (work)","prompt":"Hydraulic work is conserved (ideal).","latex":"F_1 d_1 = F_2 d_2","variables":[{"symbol":"d","meaning":"displacement of each piston"}]},{"id":"phy-bernoulli","subject":"physics","yield":"high","name":"Bernoulli’s equation","prompt":"Energy along a streamline (incompressible, inviscid).","latex":"P + \\tfrac12 \\rho v^{2} + \\rho g h = \\text{constant}","variables":[{"symbol":"P","meaning":"static pressure"},{"symbol":"v","meaning":"flow speed"},{"symbol":"h","meaning":"height"}]},{"id":"phy-continuity","subject":"physics","yield":"high","name":"Continuity equation","prompt":"Volume flow rate is constant for incompressible flow.","latex":"v_1 A_1 = v_2 A_2","variables":[{"symbol":"v","meaning":"speed"},{"symbol":"A","meaning":"cross-sectional area"}]},{"id":"phy-resistance","subject":"physics","yield":"high","name":"Resistance of a wire","prompt":"Resistivity form of resistance.","latex":"R = \\frac{\\rho L}{A}","variables":[{"symbol":"\\rho","meaning":"resistivity"},{"symbol":"L","meaning":"length"},{"symbol":"A","meaning":"cross-sectional area"}]},{"id":"phy-conductance","subject":"physics","yield":"high","name":"Conductance","prompt":"Inverse of resistance.","latex":"G = \\frac{\\sigma A}{L}","variables":[{"symbol":"\\sigma","meaning":"conductivity (= 1/ρ)"}]},{"id":"phy-coulomb","subject":"physics","yield":"high","name":"Coulomb’s law","prompt":"Electrostatic force between two point charges. Parent of all E-field equations.","latex":"F = k \\frac{q_1 q_2}{r^{2}}","variables":[{"symbol":"k","meaning":"Coulomb’s constant"},{"symbol":"q","meaning":"charge"},{"symbol":"r","meaning":"separation"}]},{"id":"phy-efield","subject":"physics","yield":"high","name":"Electric field","prompt":"Force per unit charge.","latex":"E = \\frac{F}{q} = k \\frac{Q}{r^{2}}","variables":[{"symbol":"Q","meaning":"source charge"},{"symbol":"q","meaning":"test charge"}]},{"id":"phy-uelec","subject":"physics","yield":"high","name":"Electric potential energy","prompt":"Work to assemble two charges (force × distance, one r cancels).","latex":"U = k \\frac{Qq}{r}","variables":[{"symbol":"U","meaning":"electric potential energy"}]},{"id":"phy-voltage","subject":"physics","yield":"high","name":"Electric potential (voltage)","prompt":"Energy per unit charge.","latex":"V = \\frac{U}{q} = k \\frac{Q}{r}","variables":[{"symbol":"V","meaning":"electric potential"}]},{"id":"phy-ohm","subject":"physics","yield":"high","name":"Ohm’s law","prompt":"Voltage, current, and resistance.","latex":"V = IR","variables":[{"symbol":"I","meaning":"current"},{"symbol":"R","meaning":"resistance"}]},{"id":"phy-circuit-p","subject":"physics","yield":"high","name":"Electric power","prompt":"Remember one form; derive the others.","latex":"P = IV = I^{2}R = \\frac{V^{2}}{R}","variables":[{"symbol":"P","meaning":"power"}]},{"id":"phy-series-i","subject":"physics","yield":"high","name":"Current in series","prompt":"One path: current is the same everywhere.","latex":"I_{\\mathrm{total}} = I_1 = I_2 = \\cdots = I_n","variables":[{"symbol":"I","meaning":"current"}]},{"id":"phy-series-v","subject":"physics","yield":"high","name":"Voltage in series","prompt":"Voltages add.","latex":"V_{\\mathrm{source}} = V_1 + V_2 + \\cdots + V_n","variables":[{"symbol":"V","meaning":"voltage drop"}]},{"id":"phy-series-r","subject":"physics","yield":"high","name":"Resistance in series","prompt":"Resistances add.","latex":"R_{\\mathrm{total}} = R_1 + R_2 + \\cdots + R_n","variables":[{"symbol":"R","meaning":"resistance"}]},{"id":"phy-par-i","subject":"physics","yield":"high","name":"Current in parallel","prompt":"Currents add.","latex":"I_{\\mathrm{total}} = I_1 + I_2 + \\cdots + I_n","variables":[{"symbol":"I","meaning":"branch current"}]},{"id":"phy-par-v","subject":"physics","yield":"high","name":"Voltage in parallel","prompt":"Each branch sees the same voltage.","latex":"V_{\\mathrm{total}} = V_1 = V_2 = \\cdots = V_n","variables":[{"symbol":"V","meaning":"voltage"}]},{"id":"phy-par-r","subject":"physics","yield":"high","name":"Resistance in parallel","prompt":"Reciprocals add.","latex":"\\frac{1}{R_{\\mathrm{total}}} = \\frac{1}{R_1} + \\frac{1}{R_2} + \\cdots + \\frac{1}{R_n}","variables":[{"symbol":"R","meaning":"branch resistance"}]},{"id":"phy-cap-qv","subject":"physics","yield":"high","name":"Capacitance (definition)","prompt":"Charge stored per volt.","latex":"C = \\frac{Q}{V}","variables":[{"symbol":"Q","meaning":"charge stored"},{"symbol":"V","meaning":"voltage across the capacitor"}]},{"id":"phy-cap-geo","subject":"physics","yield":"high","name":"Parallel-plate capacitance","prompt":"Geometry of a parallel-plate capacitor.","latex":"C = \\varepsilon_0 \\frac{A}{d}","variables":[{"symbol":"\\varepsilon_0","meaning":"permittivity of free space"},{"symbol":"A","meaning":"plate area"},{"symbol":"d","meaning":"plate separation"}]},{"id":"phy-cap-e","subject":"physics","yield":"high","name":"Field between capacitor plates","prompt":"Uniform field of a parallel-plate capacitor.","latex":"E = \\frac{V}{d}","variables":[{"symbol":"d","meaning":"plate separation"}]},{"id":"phy-cap-series","subject":"physics","yield":"high","name":"Capacitance in series","prompt":"Reciprocals add (like parallel resistors).","latex":"\\frac{1}{C_{\\mathrm{total}}} = \\frac{1}{C_1} + \\frac{1}{C_2} + \\cdots + \\frac{1}{C_n}","variables":[{"symbol":"C","meaning":"capacitance"}]},{"id":"phy-cap-par","subject":"physics","yield":"high","name":"Capacitance in parallel","prompt":"Capacitances add.","latex":"C_{\\mathrm{total}} = C_1 + C_2 + \\cdots + C_n","variables":[{"symbol":"C","meaning":"capacitance"}]},{"id":"phy-wave-v","subject":"physics","yield":"high","name":"Wave speed","prompt":"Speed of a periodic wave.","latex":"v = \\lambda f","variables":[{"symbol":"\\lambda","meaning":"wavelength"},{"symbol":"f","meaning":"frequency"}]},{"id":"phy-db","subject":"physics","yield":"high","name":"Decibel level","prompt":"Sound intensity on a log scale.","latex":"\\mathrm{dB} = 10 \\log\\frac{I}{I_0}","variables":[{"symbol":"I","meaning":"intensity"},{"symbol":"I_0","meaning":"reference intensity"}]},{"id":"phy-photon","subject":"physics","yield":"high","name":"Photon energy","prompt":"Energy of an electromagnetic wave / photon.","latex":"E = hf = \\frac{hc}{\\lambda}","variables":[{"symbol":"h","meaning":"Planck’s constant"},{"symbol":"c","meaning":"speed of light"}]},{"id":"phy-nindex","subject":"physics","yield":"high","name":"Index of refraction","prompt":"How much a medium slows light.","latex":"n = \\frac{c}{v}","variables":[{"symbol":"c","meaning":"speed of light in vacuum"},{"symbol":"v","meaning":"speed of light in the medium"}]},{"id":"phy-snell","subject":"physics","yield":"high","name":"Snell’s law","prompt":"Refraction at an interface.","latex":"n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2","variables":[{"symbol":"n","meaning":"index of refraction"},{"symbol":"\\theta","meaning":"angle from the normal"}]},{"id":"phy-thin-lens","subject":"physics","yield":"high","name":"Thin-lens equation","prompt":"Object, image, and focal length.","latex":"\\frac{1}{f} = \\frac{1}{o} + \\frac{1}{i}","variables":[{"symbol":"f","meaning":"focal length"},{"symbol":"o","meaning":"object distance"},{"symbol":"i","meaning":"image distance"}]},{"id":"phy-mag","subject":"physics","yield":"high","name":"Lateral magnification","prompt":"Image size relative to the object. Negative means inverted.","latex":"m = -\\frac{i}{o}","variables":[{"symbol":"m","meaning":"magnification"}]},{"id":"phy-diopter","subject":"physics","yield":"high","name":"Lens power","prompt":"Power in diopters when f is in meters.","latex":"P = \\frac{1}{f}","variables":[{"symbol":"f","meaning":"focal length (m)"}]},{"id":"phy-cent-a","subject":"physics","yield":"mid","name":"Centripetal acceleration","prompt":"Acceleration toward the center of a circular path.","latex":"a_c = \\frac{v^{2}}{r}","variables":[{"symbol":"v","meaning":"tangential speed"},{"symbol":"r","meaning":"radius"}]},{"id":"phy-cent-f","subject":"physics","yield":"mid","name":"Centripetal force","prompt":"Net force required for circular motion.","latex":"F_c = \\frac{m v^{2}}{r}","variables":[{"symbol":"m","meaning":"mass"}]},{"id":"phy-hooke","subject":"physics","yield":"mid","name":"Hooke’s law","prompt":"Restoring force of a spring.","latex":"F = -kx","variables":[{"symbol":"k","meaning":"spring constant"},{"symbol":"x","meaning":"displacement from equilibrium"}]},{"id":"phy-elastic","subject":"physics","yield":"mid","name":"Elastic potential energy","prompt":"Energy stored in a stretched or compressed spring.","latex":"PE_{\\mathrm{elastic}} = \\tfrac12 k x^{2}","variables":[{"symbol":"k","meaning":"spring constant"}]},{"id":"phy-newton-g","subject":"physics","yield":"mid","name":"Newton’s law of gravitation","prompt":"Force between two masses.","latex":"F_g = G \\frac{m_1 m_2}{r^{2}}","variables":[{"symbol":"G","meaning":"universal gravitational constant"}]},{"id":"phy-thermal-l","subject":"physics","yield":"mid","name":"Linear thermal expansion","prompt":"Change in length with temperature.","latex":"\\Delta L = \\alpha L \\Delta T","variables":[{"symbol":"\\alpha","meaning":"linear expansion coefficient"},{"symbol":"L","meaning":"original length"}]},{"id":"phy-thermal-v","subject":"physics","yield":"mid","name":"Volume thermal expansion","prompt":"Change in volume with temperature.","latex":"\\Delta V = \\beta V \\Delta T","variables":[{"symbol":"\\beta","meaning":"volumetric expansion coefficient"},{"symbol":"V","meaning":"original volume"}]},{"id":"phy-stand-open","subject":"physics","yield":"mid","name":"Standing wave (string or open pipe)","prompt":"Both ends same condition (open–open or string).","latex":"\\lambda = \\frac{2L}{n}","variables":[{"symbol":"L","meaning":"length"},{"symbol":"n","meaning":"harmonic number (1, 2, 3, …)"}]},{"id":"phy-stand-closed","subject":"physics","yield":"mid","name":"Standing wave (closed pipe)","prompt":"Pipe closed at one end — odd harmonics only.","latex":"\\lambda = \\frac{4L}{n_{\\mathrm{odd}}}","variables":[{"symbol":"n_odd","meaning":"1, 3, 5, …"}]},{"id":"phy-photo","subject":"physics","yield":"mid","name":"Photoelectric effect","prompt":"Maximum KE of an ejected electron.","latex":"KE_{\\max} = E_{\\mathrm{incident}} - \\phi","variables":[{"symbol":"E_{incident}","meaning":"photon energy hf"},{"symbol":"\\phi","meaning":"work function"}]},{"id":"phy-rydberg","subject":"physics","yield":"mid","name":"Rydberg equation","prompt":"Hydrogen-like emission/absorption wavelengths.","latex":"\\frac{1}{\\lambda} = R Z^{2}\\left(\\frac{1}{n_1^{2}} - \\frac{1}{n_2^{2}}\\right)","variables":[{"symbol":"R","meaning":"Rydberg constant"},{"symbol":"Z","meaning":"atomic number"},{"symbol":"n","meaning":"principal quantum numbers"}]},{"id":"phy-torque","subject":"physics","yield":"low","name":"Torque","prompt":"Rotational analogue of force.","latex":"\\tau = F d \\sin\\theta","variables":[{"symbol":"d","meaning":"lever arm from the fulcrum"},{"symbol":"\\theta","meaning":"angle between force and lever arm"}]},{"id":"phy-pythag","subject":"physics","yield":"low","name":"Pythagorean theorem","prompt":"Right-triangle vector components.","latex":"a^{2} + b^{2} = c^{2}","variables":[{"symbol":"c","meaning":"hypotenuse"}]},{"id":"phy-b-wire","subject":"physics","yield":"low","name":"Magnetic field around a long wire","prompt":"B field a distance r from a straight current.","latex":"B = \\frac{\\mu_0 I}{2\\pi r}","variables":[{"symbol":"\\mu_0","meaning":"permeability of free space"},{"symbol":"I","meaning":"current"}]},{"id":"phy-fb-q","subject":"physics","yield":"low","name":"Magnetic force on a charge","prompt":"Lorentz magnetic force.","latex":"F_B = q v B \\sin\\theta","variables":[{"symbol":"v","meaning":"velocity of the charge"},{"symbol":"\\theta","meaning":"angle between v and B"}]},{"id":"phy-fb-wire","subject":"physics","yield":"low","name":"Magnetic force on a wire","prompt":"Current-carrying wire in an external B field.","latex":"F_B = I \\ell B \\sin\\theta","variables":[{"symbol":"\\ell","meaning":"length of wire in the field"}]},{"id":"phy-t-spring","subject":"physics","yield":"low","name":"Period of a mass–spring","prompt":"Simple harmonic motion of a mass on a spring.","latex":"T = 2\\pi \\sqrt{\\frac{m}{k}}","variables":[{"symbol":"m","meaning":"mass"},{"symbol":"k","meaning":"spring constant"}]},{"id":"phy-t-pend","subject":"physics","yield":"low","name":"Period of a simple pendulum","prompt":"Small-angle pendulum.","latex":"T = 2\\pi \\sqrt{\\frac{L}{g}}","variables":[{"symbol":"L","meaning":"length of the pendulum"}]},{"id":"phy-sound","subject":"physics","yield":"low","name":"Speed of sound","prompt":"In a medium with bulk modulus B.","latex":"v = \\sqrt{\\frac{B}{\\rho}}","variables":[{"symbol":"B","meaning":"bulk modulus"},{"symbol":"\\rho","meaning":"density of the medium"}]},{"id":"phy-poiseuille","subject":"physics","yield":"conceptual","name":"Poiseuille’s law","prompt":"Laminar flow rate through a pipe — r⁴ dependence is the point.","latex":"Q = \\frac{\\pi r^{4} \\Delta P}{8 \\eta L}","variables":[{"symbol":"Q","meaning":"volume flow rate"},{"symbol":"\\eta","meaning":"viscosity"},{"symbol":"L","meaning":"length of the vessel"}]},{"id":"phy-n1","subject":"physics","yield":"conceptual","name":"Newton’s first law","prompt":"If velocity is constant, net force is zero.","latex":"\\vec{F}_{\\mathrm{net}} = 0 \\quad (\\text{constant velocity})","variables":[{"symbol":"F_net","meaning":"vector sum of forces"}]},{"id":"phy-n3","subject":"physics","yield":"conceptual","name":"Newton’s third law","prompt":"Action–reaction pair.","latex":"\\vec{F}_{AB} = -\\vec{F}_{BA}","variables":[{"symbol":"F_AB","meaning":"force A exerts on B"}]},{"id":"phy-ke-rms","subject":"physics","yield":"conceptual","name":"Kinetic energy of a gas particle","prompt":"From rms speed.","latex":"KE = \\tfrac12 m v_{\\mathrm{rms}}^{2}","variables":[{"symbol":"v_rms","meaning":"root-mean-square speed"}]},{"id":"phy-ke-t","subject":"physics","yield":"conceptual","name":"Average KE and temperature","prompt":"Translational KE of an ideal-gas particle. (It is 3/2, not 2/3.)","latex":"KE = \\tfrac32 k_B T","variables":[{"symbol":"k_B","meaning":"Boltzmann constant"},{"symbol":"T","meaning":"temperature (K)"}]},{"id":"phy-vrms","subject":"physics","yield":"conceptual","name":"Root-mean-square speed","prompt":"Typical molecular speed of an ideal gas.","latex":"v_{\\mathrm{rms}} = \\sqrt{\\frac{3RT}{M}}","variables":[{"symbol":"M","meaning":"molar mass (kg/mol)"}]},{"id":"phy-doppler","subject":"physics","yield":"conceptual","name":"Doppler effect","prompt":"Perceived frequency. Signs: toward each other raises f.","latex":"f' = f_0 \\frac{v \\pm v_o}{v \\pm v_s}","variables":[{"symbol":"v","meaning":"speed of sound"},{"symbol":"v_o","meaning":"observer speed"},{"symbol":"v_s","meaning":"source speed"}]},{"id":"phy-decay","subject":"physics","yield":"conceptual","name":"Exponential decay","prompt":"Quantity remaining after repeated fractional loss.","latex":"y = a(1 - b)^{x}","variables":[{"symbol":"a","meaning":"initial amount"},{"symbol":"b","meaning":"decay fraction per period"},{"symbol":"x","meaning":"number of periods"}]},{"id":"phy-half-life","subject":"physics","yield":"conceptual","name":"Half-life","prompt":"Radioactive half-life from the decay constant.","latex":"t_{1/2} = \\frac{0.693}{\\lambda}","variables":[{"symbol":"\\lambda","meaning":"decay constant"}]},{"id":"phy-c-to-f","subject":"physics","yield":"rare","name":"Celsius ↔ Fahrenheit","prompt":"Temperature conversion (historically almost never tested).","latex":"{}^{\\circ}\\!C = ({}^{\\circ}\\!F - 32)\\times\\tfrac{5}{9}","variables":[{"symbol":"°C","meaning":"Celsius"},{"symbol":"°F","meaning":"Fahrenheit"}],"note":"Inverse: °F = (°C × 9/5) + 32."},{"id":"phy-com","subject":"physics","yield":"rare","name":"Center of mass","prompt":"Weighted average of positions.","latex":"x_{\\mathrm{cm}} = \\frac{\\sum m_i x_i}{\\sum m_i}","variables":[{"symbol":"m_i","meaning":"mass of piece i"},{"symbol":"x_i","meaning":"coordinate of piece i"}]},{"id":"phy-pitot","subject":"physics","yield":"rare","name":"Pitot tube","prompt":"Stagnation minus static pressure gives dynamic pressure.","latex":"P_{\\mathrm{stag}} - P_{\\mathrm{static}} = \\tfrac12 \\rho v^{2}","variables":[{"symbol":"v","meaning":"fluid speed"}]},{"id":"phy-single-slit","subject":"physics","yield":"rare","name":"Single-slit diffraction minimum","prompt":"Location of a dark fringe.","latex":"a \\sin\\theta = m\\lambda","variables":[{"symbol":"a","meaning":"slit width"},{"symbol":"m","meaning":"order of the minimum"}]},{"id":"phy-double-max","subject":"physics","yield":"rare","name":"Double-slit maximum","prompt":"Bright fringe.","latex":"d \\sin\\theta = n\\lambda","variables":[{"symbol":"d","meaning":"slit separation"}]},{"id":"phy-double-min","subject":"physics","yield":"rare","name":"Double-slit minimum","prompt":"Dark fringe.","latex":"d \\sin\\theta = \\left(n + \\tfrac12\\right)\\lambda","variables":[{"symbol":"n","meaning":"order of the minimum"}]},{"id":"phy-emc2","subject":"physics","yield":"rare","name":"Mass–energy equivalence","prompt":"Nuclear binding energy from mass defect.","latex":"E = mc^{2}","variables":[{"symbol":"m","meaning":"mass defect"},{"symbol":"c","meaning":"speed of light"}]},{"id":"bio-mm","subject":"biochem","yield":"conceptual","name":"Michaelis–Menten kinetics","prompt":"Initial rate vs substrate. Rarely calculated; know the shape and Km.","latex":"v = \\frac{v_{\\max}[S]}{K_m + [S]}","variables":[{"symbol":"v","meaning":"reaction rate"},{"symbol":"v_max","meaning":"maximum rate"},{"symbol":"K_m","meaning":"[S] at ½ v_max"},{"symbol":"[S]","meaning":"substrate concentration"}]},{"id":"bio-beer","subject":"biochem","yield":"conceptual","name":"Beer–Lambert law","prompt":"Absorbance. If tested, match units.","latex":"A = \\varepsilon c \\ell","variables":[{"symbol":"A","meaning":"absorbance"},{"symbol":"\\varepsilon","meaning":"molar absorptivity"},{"symbol":"c","meaning":"concentration"},{"symbol":"\\ell","meaning":"path length"}]},{"id":"con-g","subject":"constants","yield":"high","name":"Universal gravitational constant","prompt":"Always given. Recall the value.","latex":"G = 6.67 \\times 10^{-11}\\,\\mathrm{N\\cdot m^{2}/kg^{2}}","variables":[{"symbol":"G","meaning":"Newton’s gravitational constant"}]},{"id":"con-rydberg","subject":"constants","yield":"mid","name":"Rydberg constant","prompt":"Always given.","latex":"R = 1.097 \\times 10^{7}\\,\\mathrm{m^{-1}}","variables":[{"symbol":"R","meaning":"Rydberg constant"}]},{"id":"con-kb","subject":"constants","yield":"mid","name":"Boltzmann constant","prompt":"Always given.","latex":"k_B = 1.38 \\times 10^{-23}\\,\\mathrm{J/K}","variables":[{"symbol":"k_B","meaning":"Boltzmann constant"}]},{"id":"con-faraday","subject":"constants","yield":"high","name":"Faraday’s constant","prompt":"Always given. Charge per mole of electrons.","latex":"F = 96\\,485\\,\\mathrm{C/mol}","variables":[{"symbol":"F","meaning":"Faraday’s constant"}]},{"id":"con-k","subject":"constants","yield":"high","name":"Coulomb’s constant","prompt":"Always given.","latex":"k = 8.99 \\times 10^{9}\\,\\mathrm{N\\cdot m^{2}/C^{2}}","variables":[{"symbol":"k","meaning":"Coulomb’s constant"}]},{"id":"con-eps","subject":"constants","yield":"mid","name":"Permittivity of free space","prompt":"Always given.","latex":"\\varepsilon_0 = 8.85 \\times 10^{-12}\\,\\mathrm{C^{2}/N\\cdot m^{2}}","variables":[{"symbol":"\\varepsilon_0","meaning":"vacuum permittivity"}]},{"id":"con-mu","subject":"constants","yield":"mid","name":"Permeability of free space","prompt":"Always given.","latex":"\\mu_0 = 4\\pi \\times 10^{-7}\\,\\mathrm{N/A^{2}}","variables":[{"symbol":"\\mu_0","meaning":"vacuum permeability"}]},{"id":"con-r","subject":"constants","yield":"high","name":"Ideal gas constant","prompt":"Sometimes given. Know both common units.","latex":"R = 8.314\\,\\mathrm{J\\,mol^{-1}K^{-1}} = 0.0821\\,\\mathrm{L\\,atm\\,K^{-1}mol^{-1}}","variables":[{"symbol":"R","meaning":"ideal gas constant"}]},{"id":"con-h","subject":"constants","yield":"high","name":"Planck’s constant","prompt":"Sometimes given.","latex":"h = 6.63 \\times 10^{-34}\\,\\mathrm{J\\cdot s}","variables":[{"symbol":"h","meaning":"Planck’s constant"}]},{"id":"con-little-g","subject":"constants","yield":"high","name":"g (never given)","prompt":"Memorize. Acceleration due to gravity.","latex":"g = 9.8\\,\\mathrm{m/s^{2}}","variables":[{"symbol":"g","meaning":"near-Earth gravitational acceleration"}],"note":"AAMC will not print this on the equation sheet."},{"id":"con-water","subject":"constants","yield":"high","name":"Density of water (never given)","prompt":"Memorize every common unit.","latex":"\\rho_{\\mathrm{water}} = 1\\,\\mathrm{g/cm^{3}} = 1\\,\\mathrm{g/mL} = 1000\\,\\mathrm{kg/m^{3}}","variables":[{"symbol":"\\rho_water","meaning":"density of water"}]},{"id":"con-c","subject":"constants","yield":"high","name":"Speed of light (never given)","prompt":"Memorize.","latex":"c = 3.00 \\times 10^{8}\\,\\mathrm{m/s}","variables":[{"symbol":"c","meaning":"speed of light in vacuum"}]}],"SUBJECTS":[{"id":"chem","label":"General Chemistry","blurb":"Thermo, acids, electrochem, solutions"},{"id":"physics","label":"Physics","blurb":"Mechanics, fluids, E&M, waves, optics"},{"id":"biochem","label":"Biochemistry","blurb":"Enzyme kinetics and absorbance"},{"id":"constants","label":"Constants","blurb":"What AAMC gives — and what it does not"}],"YIELDS":[{"id":"high","label":"High-yield"},{"id":"mid","label":"Mid-yield"},{"id":"low","label":"Low-yield"},{"id":"conceptual","label":"Conceptual"},{"id":"rare","label":"Rarely tested"}]};
+    const SUBJECT_LABEL = { chem: "General Chemistry", physics: "Physics", biochem: "Biochemistry", constants: "Constants" };
+    const YIELD_LABEL = { high: "High-yield", mid: "Mid-yield", low: "Low-yield", conceptual: "Conceptual", rare: "Rarely tested" };
+    const KEY = "yield-deck-progress-v1";
+    const $ = (sel, el = document) => el.querySelector(sel);
+    const app = document.getElementById("app");
+
+    let view = "home";
+    let subjects = new Set(DATA.SUBJECTS.map((s) => s.id));
+    let yields = new Set(["high", "mid"]);
+    let formulaFirst = false;
+    let queue = [];
+    let index = 0;
+    let flipped = false;
+    let sessionKnown = 0;
+    let sessionAgain = 0;
+
+    function readProgress() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
+    }
+    function writeProgress(map) { localStorage.setItem(KEY, JSON.stringify(map)); }
+    function setGrade(id, grade) {
+      const map = readProgress();
+      map[id] = grade;
+      writeProgress(map);
+    }
+    function pool() {
+      return DATA.CARDS.filter((c) => subjects.has(c.subject) && yields.has(c.yield));
+    }
+    function shuffle(items) {
+      const next = items.slice();
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return next;
+    }
+    function tex(latex, display) {
+      if (!window.katex) return latex;
+      try { return katex.renderToString(latex, { displayMode: display, throwOnError: false, strict: "ignore" }); }
+      catch { return latex; }
+    }
+
+    function render() {
+      const progress = readProgress();
+      const known = DATA.CARDS.filter((c) => progress[c.id] === "known").length;
+      const learning = DATA.CARDS.filter((c) => progress[c.id] === "learning").length;
+      if (view === "home") renderHome(known, learning);
+      else if (view === "study") renderStudy();
+      else renderDone();
+    }
+
+    function renderHome(known, learning) {
+      const p = pool();
+      app.innerHTML = `
+        <header>
+          <div>
+            <p class="kicker">MCAT equations</p>
+            <h1 style="font-size:2rem;margin-top:.25rem">Yield Deck</h1>
+          </div>
+          <div class="stat"><p>Mastered</p><strong>${known}<span style="color:var(--muted)">/${DATA.CARDS.length}</span></strong></div>
+        </header>
+        <p class="lede">Flip cards until the high-yield equations sit in muscle memory. Filter the stack, then grade each card as you go — progress stays on this device.</p>
+        <section style="margin-top:2rem">
+          <h2 class="label">Subject</h2>
+          <div class="subjects" id="subjects"></div>
+        </section>
+        <section style="margin-top:1.75rem">
+          <h2 class="label">Yield</h2>
+          <div class="chips" id="yields"></div>
+        </section>
+        <section class="panel" style="margin-top:1.75rem">
+          <label><input type="checkbox" id="formulaFirst" ${formulaFirst ? "checked" : ""}/> Show the formula first (name the equation)</label>
+          <span style="color:var(--muted);font-size:.9rem">${learning} still learning · ${p.length} in this stack</span>
+        </section>
+        <div class="actions" style="margin-top:1.5rem">
+          <button class="btn btn-primary" id="start" ${p.length ? "" : "disabled"}>Shuffle ${p.length} cards</button>
+          <button class="btn btn-outline" id="reset">Reset progress</button>
+        </div>
+      `;
+      const subEl = $("#subjects");
+      DATA.SUBJECTS.forEach((s) => {
+        const n = DATA.CARDS.filter((c) => c.subject === s.id).length;
+        const b = document.createElement("button");
+        b.className = "subject" + (subjects.has(s.id) ? " on" : "");
+        b.innerHTML = `<div class="row"><span>${s.label}</span><span style="color:var(--muted);font-family:var(--font-sans);font-size:.9rem">${n}</span></div><p class="blurb">${s.blurb}</p>`;
+        b.onclick = () => {
+          if (subjects.has(s.id)) { if (subjects.size > 1) subjects.delete(s.id); }
+          else subjects.add(s.id);
+          render();
+        };
+        subEl.appendChild(b);
+      });
+      const yEl = $("#yields");
+      DATA.YIELDS.forEach((y) => {
+        const b = document.createElement("button");
+        b.className = "chip" + (yields.has(y.id) ? " on" : "");
+        b.textContent = y.label;
+        b.onclick = () => {
+          if (yields.has(y.id)) { if (yields.size > 1) yields.delete(y.id); }
+          else yields.add(y.id);
+          render();
+        };
+        yEl.appendChild(b);
+      });
+      $("#formulaFirst").onchange = (e) => { formulaFirst = e.target.checked; };
+      $("#start").onclick = () => {
+        queue = shuffle(p);
+        if (!queue.length) return;
+        index = 0; flipped = false; sessionKnown = 0; sessionAgain = 0; view = "study"; render();
+      };
+      $("#reset").onclick = () => { localStorage.removeItem(KEY); render(); };
+    }
+
+    function yieldClass(y) {
+      return { high: "var(--high)", mid: "var(--mid)", low: "var(--low)", conceptual: "var(--conceptual)", rare: "var(--rare)" }[y];
+    }
+
+    function renderStudy() {
+      const card = queue[index];
+      const pct = Math.round((index / queue.length) * 100);
+      const showBack = flipped;
+      const promptIsFormula = formulaFirst;
+      let body = "";
+      if (!showBack) {
+        body = promptIsFormula
+          ? tex(card.latex, true)
+          : `<h2>${card.name}</h2><p class="prompt">${card.prompt}</p>`;
+      } else if (promptIsFormula) {
+        body = `<h2>${card.name}</h2><p class="prompt">${card.prompt}</p>`;
+      } else {
+        body = tex(card.latex, true);
+      }
+      if (showBack) {
+        body += `<ul class="vars">${card.variables.map((v) => `<li><span style="color:var(--ink);min-width:4rem">${tex(v.symbol, false)}</span><span>${v.meaning}</span></li>`).join("")}</ul>`;
+        if (card.note) body += `<p class="prompt" style="font-style:italic">${card.note}</p>`;
+      }
+      app.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem">
+          <button class="btn btn-ghost" id="exit">← Deck</button>
+          <p class="keys" style="margin:0;font-variant-numeric:tabular-nums">${index + 1} / ${queue.length}</p>
+          <span style="width:4rem"></span>
+        </div>
+        <div class="bar" style="margin:1rem 0 1.25rem"><i style="width:${pct}%"></i></div>
+        <button class="paper" id="flip" aria-pressed="${flipped}">
+          <div class="paper-meta">
+            <span>${SUBJECT_LABEL[card.subject]}</span>
+            <span class="badge" style="background:color-mix(in srgb, ${yieldClass(card.yield)} 18%, transparent);color:${card.yield === "high" ? "var(--high)" : "var(--ink-soft)"}">${YIELD_LABEL[card.yield]}</span>
+          </div>
+          <div class="paper-body">${body}</div>
+          <div class="hint">${showBack ? "Tap to hide" : "Tap to reveal"}</div>
+        </button>
+        <div class="study-actions" style="margin-top:1.25rem">
+          <button class="btn btn-outline" id="prev" ${index === 0 ? "disabled" : ""}>Back</button>
+          <button class="btn btn-outline" id="skip">Skip</button>
+          <button class="btn btn-again" id="again">Again</button>
+          <button class="btn btn-known" id="got">Got it</button>
+        </div>
+        <p class="keys">Space to flip · 1 again · 2 got it · arrows to move</p>
+      `;
+      $("#exit").onclick = () => { view = "home"; render(); };
+      $("#flip").onclick = () => { flipped = !flipped; render(); };
+      $("#prev").onclick = () => go(index - 1);
+      $("#skip").onclick = () => go(index + 1);
+      $("#again").onclick = () => grade("learning");
+      $("#got").onclick = () => grade("known");
+    }
+
+    function go(next) {
+      if (next >= queue.length) { view = "done"; render(); return; }
+      if (next < 0) return;
+      index = next; flipped = false; render();
+    }
+    function grade(g) {
+      const card = queue[index];
+      if (!card) return;
+      setGrade(card.id, g);
+      if (g === "known") sessionKnown += 1; else sessionAgain += 1;
+      go(index + 1);
+    }
+
+    function renderDone() {
+      app.innerHTML = `
+        <div class="center">
+          <h2 style="font-size:2rem">Stack complete</h2>
+          <p class="lede">You marked ${sessionKnown} as known and ${sessionAgain} to review, out of ${queue.length}.</p>
+          <div class="actions">
+            <button class="btn btn-primary" id="again">Shuffle again</button>
+            <button class="btn btn-outline" id="home">Change filters</button>
+          </div>
+        </div>
+      `;
+      $("#again").onclick = () => {
+        queue = shuffle(pool());
+        index = 0; flipped = false; sessionKnown = 0; sessionAgain = 0; view = "study"; render();
+      };
+      $("#home").onclick = () => { view = "home"; render(); };
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (view !== "study") return;
+      if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); flipped = !flipped; render(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
+      else if (e.key === "1" || e.key === "j" || e.key === "J") { e.preventDefault(); grade("learning"); }
+      else if (e.key === "2" || e.key === "k" || e.key === "K") { e.preventDefault(); grade("known"); }
+    });
+
+    function boot() {
+      if (window.katex) render();
+      else setTimeout(boot, 40);
+    }
+    boot();
+  </script>
+</body>
+</html>

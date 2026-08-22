@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@theme {
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-sans: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
+
+  --color-bg: #111318;
+  --color-surface: #1a1e27;
+  --color-surface-2: #232833;
+  --color-paper: #f4ead8;
+  --color-paper-edge: #e4d5b8;
+  --color-ink: #1b1712;
+  --color-ink-soft: #4a433a;
+  --color-fg: #ece6d9;
+  --color-muted: #9a9284;
+  --color-primary: #d4a054;
+  --color-primary-fg: #1b1712;
+  --color-accent: #c45c3e;
+  --color-sage: #6d8f7a;
+  --color-border: #2a303c;
+  --color-yield-high: #c45c3e;
+  --color-yield-mid: #d4a054;
+  --color-yield-low: #6d8f7a;
+  --color-yield-conceptual: #7f9bb8;
+  --color-yield-rare: #8a7f96;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-border-hover: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-paper:
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 18px 40px -18px rgba(0, 0, 0, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html,
+  body,
+  #app {
+    min-height: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-family: var(--font-display);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .desk-bg {
+    background-color: var(--color-bg);
+    background-image:
+      radial-gradient(1200px 600px at 70% -10%, rgba(212, 160, 84, 0.12), transparent 55%),
+      radial-gradient(800px 500px at -10% 110%, rgba(196, 92, 62, 0.08), transparent 50%),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 47px,
+        rgba(255, 255, 255, 0.012) 48px
+      );
+  }
+
+  .paper-card {
+    background: linear-gradient(180deg, #f7f0e2 0%, #f1e4cc 100%);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-paper);
+  }
+
+  .katex-display {
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+  }
+
+  .katex {
+    font-size: 1.05em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

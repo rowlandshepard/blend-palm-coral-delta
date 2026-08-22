@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Yield Deck",
+      "hasCanvas": false,
+      "bodyTextLen": 573,
+      "bodyTextHash": "c839fc1741934442d8ed5ca186839f1a97a1b26e3c0e5697dce6f2d863968c5c",
+      "bodyTextPrefix": "MCAT EQUATIONS Yield Deck MASTERED 0/134 Flip cards until the hi",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Yield Deck",
+      "hasCanvas": false,
+      "bodyTextLen": 573,
+      "bodyTextHash": "c839fc1741934442d8ed5ca186839f1a97a1b26e3c0e5697dce6f2d863968c5c",
+      "bodyTextPrefix": "MCAT EQUATIONS Yield Deck MASTERED 0/134 Flip cards until the hi",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

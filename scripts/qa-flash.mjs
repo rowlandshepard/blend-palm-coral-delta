@@ -1,0 +1,18 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ args: ["--no-sandbox"] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+page.on("console", (m) => { if (m.type() === "error") console.log("CONSOLE", m.text()); });
+await page.goto("http://127.0.0.1:8080/", { waitUntil: "networkidle" });
+await page.getByRole("button", { name: /Shuffle/ }).click();
+await page.waitForTimeout(400);
+await page.screenshot({ path: "/workspace/screenshots/study-front.png" });
+await page.getByRole("button", { name: /Reveal/ }).click();
+await page.waitForTimeout(400);
+await page.screenshot({ path: "/workspace/screenshots/study-back.png" });
+const hasKatex = await page.locator(".katex").count();
+console.log("katex nodes", hasKatex);
+await page.getByRole("button", { name: /Got it/ }).click();
+await page.waitForTimeout(200);
+console.log("after grade prefix", (await page.locator("body").innerText()).slice(0, 220).replaceAll("\n", " | "));
+await browser.close();
